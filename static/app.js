@@ -3,7 +3,9 @@ const button = document.getElementById('run-button');
 const fileInput = document.getElementById('csv-file');
 const datasetSelect = document.getElementById('dataset-select');
 const toast = document.getElementById('toast');
+const navItems = [...document.querySelectorAll('.side-nav .nav-item')];
 let toastTimer;
+let lastAnalysis = null;
 
 document.getElementById('today-date').textContent = new Intl.DateTimeFormat('id-ID', {
   day: '2-digit', month: 'short', year: 'numeric'
@@ -17,13 +19,42 @@ fileInput.addEventListener('change', () => {
 
 document.getElementById('toast-close').addEventListener('click', hideToast);
 
+navItems.forEach((item) => item.addEventListener('click', (event) => {
+  event.preventDefault();
+  showView(item.dataset.view);
+}));
+
+document.querySelector('.anomaly-run-link').addEventListener('click', (event) => {
+  event.preventDefault();
+  showView('analysis');
+  document.getElementById('analysis').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+function showView(view) {
+  const anomalies = view === 'anomalies';
+  document.getElementById('overview-view').classList.toggle('hidden', anomalies);
+  document.getElementById('anomalies-view').classList.toggle('hidden', !anomalies);
+  document.getElementById('breadcrumb-title').textContent = anomalies ? 'Deteksi anomali' : (view === 'analysis' ? 'Analisis trafik' : 'Traffic overview');
+  navItems.forEach((item) => {
+    const active = item.dataset.view === (anomalies ? 'anomalies' : (view === 'analysis' ? 'analysis' : 'overview'));
+    item.classList.toggle('active', active);
+    const pip = item.querySelector('.nav-pip');
+    if (pip) pip.remove();
+    if (active) item.insertAdjacentHTML('beforeend', '<span class="nav-pip"></span>');
+  });
+  if (view === 'analysis') {
+    document.getElementById('analysis').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
 function showToast(message) {
   document.getElementById('toast-message').textContent = message;
   toast.classList.add('visible');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, 6500);
 }
-
 function hideToast() { toast.classList.remove('visible'); }
 function number(value) { return Number(value || 0).toLocaleString('id-ID'); }
 function seconds(value) { return `${Number(value || 0).toFixed(4)} s`; }
@@ -40,6 +71,7 @@ form.addEventListener('submit', async (event) => {
     const response = await fetch('/api/analyze', { method: 'POST', body: data });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Analisis gagal dijalankan.');
+    lastAnalysis = result;
     renderResults(result);
   } catch (error) {
     showToast(error.message || 'Tidak dapat terhubung ke server analisis.');
@@ -53,12 +85,12 @@ form.addEventListener('submit', async (event) => {
 function renderResults(data) {
   document.getElementById('empty-state').classList.add('hidden');
   document.getElementById('results').classList.remove('hidden');
+  const completedAt = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' }).format(new Date());
   document.getElementById('result-dataset').textContent = data.dataset.toUpperCase();
-  document.getElementById('result-time').textContent = `SELESAI · ${new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' }).format(new Date())}`;
+  document.getElementById('result-time').textContent = `SELESAI · ${completedAt}`;
   document.getElementById('metric-records').textContent = number(data.total_records);
   document.getElementById('metric-ips').textContent = number(data.unique_ips);
-  document.getElementById('metric-anomalies').textContent = number(data.anomaly_count);
-  document.getElementById('metric-anomaly-note').textContent = data.anomaly_count ? 'Pola melewati threshold' : 'Tidak ada pola terdeteksi';
+  document.getElementById('metric-unique-ports').textContent = number(data.unique_ports);
   document.getElementById('metric-speedup').textContent = Number(data.speedup).toFixed(2);
   document.getElementById('metric-worker-note').textContent = `Dengan ${data.workers} workers`;
   document.getElementById('perf-speedup').innerHTML = `${Number(data.speedup).toFixed(2)}<small>×</small>`;
@@ -73,6 +105,10 @@ function renderResults(data) {
   document.getElementById('anomaly-total').textContent = `${number(data.anomaly_count)} DETEKSI`;
   document.getElementById('excessive-count').textContent = `${number(data.anomaly_types.excessive_connection)} kejadian · threshold >30 koneksi`;
   document.getElementById('scan-count').textContent = `${number(data.anomaly_types.port_scan)} kejadian · threshold ≥20 port unik`;
+  document.getElementById('anomaly-dataset').textContent = data.dataset.toUpperCase();
+  document.getElementById('anomaly-time').textContent = `SELESAI · ${completedAt}`;
+  document.getElementById('anomaly-empty').classList.add('hidden');
+  document.getElementById('anomaly-card').classList.remove('hidden');
   renderPorts(data.top_ports);
   renderAnomalies(data.anomalies, data.anomalies_truncated);
   renderSources(data.top_ips);
