@@ -19,6 +19,9 @@ DATASET_FILES = {
     "traffic_50k.csv",
     "traffic_100k.csv",
     "traffic_150k.csv",
+    "traffic_300k.csv",
+    "traffic_400k.csv",
+    "traffic_600k.csv",
 }
 REQUIRED_COLUMNS = {"timestamp", "src_ip", "dst_port"}
 MAX_RECORDS = 800_000
@@ -72,10 +75,21 @@ def load_selected_dataset(filename: str) -> tuple[list[dict], Counter]:
 @app.get("/")
 def index():
     available = [
-        {"name": name, "records": int(name.split("_")[1].removesuffix("k.csv")) * 1000,
-         "available": (DATASET_DIR / name).is_file()}
-        for name in ("traffic_50k.csv", "traffic_100k.csv", "traffic_150k.csv")
+        {
+            "name": name,
+            "records": int(name.split("_")[1].removesuffix("k.csv")) * 1000,
+            "available": (DATASET_DIR / name).is_file()
+        }
+        for name in (
+            "traffic_50k.csv",
+            "traffic_100k.csv",
+            "traffic_150k.csv",
+            "traffic_300k.csv",
+            "traffic_400k.csv",
+            "traffic_600k.csv"
+        )
     ]
+
     return render_template("index.html", datasets=available)
 
 

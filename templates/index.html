@@ -1,37 +1,51 @@
 <!doctype html>
 <html lang="id">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1020">
-  <meta name="description" content="Dashboard analisis trafik jaringan, deteksi anomali, dan benchmark multiprocessing.">
+  <meta name="description"
+    content="Dashboard analisis trafik jaringan, deteksi anomali, dan benchmark multiprocessing.">
   <title>Netra — Analisis Trafik Jaringan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
+
 <body>
   <div class="app-shell">
     <aside class="sidebar">
       <a class="brand" href="/" aria-label="Netra beranda">
-        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 17h5l3-9 6 17 4-11 2 3h4"/><circle cx="16" cy="16" r="13"/></svg></span>
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M4 17h5l3-9 6 17 4-11 2 3h4" />
+            <circle cx="16" cy="16" r="13" />
+          </svg></span>
         <span class="brand-name">netra<span>.</span><small>NETWORK INTELLIGENCE</small></span>
       </a>
       <div class="sidebar-label">WORKSPACE</div>
       <nav class="side-nav" aria-label="Navigasi utama">
-        <a class="nav-item active" href="#overview"><span class="nav-icon">◫</span> Overview <span class="nav-pip"></span></a>
+        <a class="nav-item active" href="#overview"><span class="nav-icon">◫</span> Overview <span
+            class="nav-pip"></span></a>
         <a class="nav-item" href="#analysis"><span class="nav-icon">⌁</span> Analisis trafik</a>
         <a class="nav-item" href="#anomalies"><span class="nav-icon">◎</span> Deteksi anomali</a>
       </nav>
       <div class="sidebar-label dataset-label">DATASET</div>
       <div class="dataset-list">
         {% for dataset in datasets %}
-        <div class="dataset-side-item"><span class="file-icon">▤</span><span><b>{{ dataset.name }}</b><small>{{ '{:,}'.format(dataset.records) }} records</small></span><i class="status-dot {{ 'ready' if dataset.available else '' }}"></i></div>
+        <div class="dataset-side-item"><span class="file-icon">▤</span><span><b>{{ dataset.name }}</b><small>{{
+              '{:,}'.format(dataset.records) }} records</small></span><i
+            class="status-dot {{ 'ready' if dataset.available else '' }}"></i></div>
         {% endfor %}
       </div>
       <div class="sidebar-bottom">
-        <div class="system-card"><span class="system-orb"></span><div><b>Analysis engine</b><small>Sequential + multiprocessing</small></div><span class="engine-live">READY</span></div>
+        <div class="system-card"><span class="system-orb"></span>
+          <div><b>Analysis engine</b><small>Sequential + multiprocessing</small></div><span
+            class="engine-live">READY</span>
+        </div>
         <div class="sidebar-foot"><span>KELOMPOK 5</span><span>v1.0.0</span></div>
       </div>
     </aside>
@@ -39,58 +53,203 @@
     <main class="main-content" id="overview">
       <header class="topbar">
         <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><b>Traffic overview</b></div>
-        <div class="topbar-right"><span class="live-indicator"><i></i> SISTEM AKTIF</span><span class="topbar-date" id="today-date"></span><div class="avatar">K5</div></div>
+        <div class="topbar-right"><span class="live-indicator"><i></i> SISTEM AKTIF</span><span class="topbar-date"
+            id="today-date"></span>
+          <div class="avatar">K5</div>
+        </div>
       </header>
 
       <section class="page-heading">
-        <div><div class="eyebrow"><span class="eyebrow-line"></span> NETWORK OBSERVABILITY</div><h1>Analisis trafik<span>.</span></h1><p>Pahami pola jaringan, temukan anomali, dan ukur performa pemrosesan dalam satu ruang.</p></div>
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> NETWORK OBSERVABILITY</div>
+          <h1>Analisis trafik<span>.</span></h1>
+          <p>Pahami pola jaringan, temukan anomali, dan ukur performa pemrosesan dalam satu ruang.</p>
+        </div>
         <div class="heading-badge"><span class="badge-pulse"></span> ENVIRONMENT <b>SIMULASI</b></div>
       </section>
 
       <section class="control-panel" id="analysis">
-        <div class="panel-heading"><div class="panel-heading-icon">⌘</div><div><h2>Mulai analisis</h2><p>Pilih dataset atau unggah file trafik CSV milikmu.</p></div><span class="step-label">01 <i>/</i> 02</span></div>
+        <div class="panel-heading">
+          <div class="panel-heading-icon">⌘</div>
+          <div>
+            <h2>Mulai analisis</h2>
+            <p>Pilih dataset atau unggah file trafik CSV milikmu.</p>
+          </div><span class="step-label">01 <i>/</i> 02</span>
+        </div>
         <form id="analysis-form">
           <div class="form-grid">
-            <label class="field-group"><span class="field-label">PILIH DATASET</span><span class="select-wrap"><select name="dataset" id="dataset-select">
-              {% for dataset in datasets %}
-              <option value="{{ dataset.name }}" {% if not dataset.available %}disabled{% endif %}>{{ dataset.name }} — {{ '{:,}'.format(dataset.records) }} records{% if not dataset.available %} (belum dibuat){% endif %}</option>
-              {% endfor %}
-            </select><span class="select-arrow">⌄</span></span></label>
-            <label class="field-group"><span class="field-label">JUMLAH WORKER</span><span class="select-wrap worker-wrap"><select name="workers" id="worker-select"><option value="2">2 workers</option><option value="4" selected>4 workers</option><option value="8">8 workers</option></select><span class="select-arrow">⌄</span></span></label>
-            <div class="field-group upload-group"><span class="field-label">ATAU UPLOAD CSV</span><label class="upload-box" for="csv-file"><span class="upload-symbol">↑</span><span class="upload-copy"><b id="upload-name">Pilih file CSV</b><small>Kolom: timestamp, src_ip, dst_port</small></span><span class="browse-text">BROWSE</span><input type="file" name="file" id="csv-file" accept=".csv,text/csv"></label></div>
-            <button type="submit" class="run-button" id="run-button"><span class="button-icon">▶</span><span>Jalankan analisis</span><span class="button-arrow">↗</span></button>
+            <label class="field-group"><span class="field-label">PILIH DATASET</span><span class="select-wrap"><select
+                  name="dataset" id="dataset-select">
+                  {% for dataset in datasets %}
+                  <option value="{{ dataset.name }}" {% if not dataset.available %}disabled{% endif %}>{{ dataset.name
+                    }} — {{ '{:,}'.format(dataset.records) }} records{% if not dataset.available %} (belum dibuat){%
+                    endif %}</option>
+                  {% endfor %}
+                </select><span class="select-arrow">⌄</span></span></label>
+            <label class="field-group"><span class="field-label">JUMLAH WORKER</span><span
+                class="select-wrap worker-wrap"><select name="workers" id="worker-select">
+                  <option value="2">2 workers</option>
+                  <option value="4" selected>4 workers</option>
+                  <option value="8">8 workers</option>
+                </select><span class="select-arrow">⌄</span></span></label>
+            <div class="field-group upload-group"><span class="field-label">ATAU UPLOAD CSV</span><label
+                class="upload-box" for="csv-file"><span class="upload-symbol">↑</span><span class="upload-copy"><b
+                    id="upload-name">Pilih file CSV</b><small>Kolom: timestamp, src_ip, dst_port</small></span><span
+                  class="browse-text">BROWSE</span><input type="file" name="file" id="csv-file"
+                  accept=".csv,text/csv"></label></div>
+            <button type="submit" class="run-button" id="run-button"><span class="button-icon">▶</span><span>Jalankan
+                analisis</span><span class="button-arrow">↗</span></button>
           </div>
-          <div class="form-note"><span>ⓘ</span> File diproses sementara dan tidak disimpan ke server. Maksimal 25 MB / 250.000 baris.</div>
+          <div class="form-note"><span>ⓘ</span> File diproses sementara dan tidak disimpan ke server. Maksimal 128 MB /
+            800.000 baris.</div>
         </form>
       </section>
 
-      <div class="result-heading" id="results-start"><div><div class="eyebrow"><span class="eyebrow-line"></span> LIVE INSIGHTS</div><h2>Ringkasan jaringan</h2></div><div class="result-meta"><span class="result-tag" id="result-dataset">MENUNGGU DATASET</span><span class="result-time" id="result-time">—</span></div></div>
+      <div class="result-heading" id="results-start">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> LIVE INSIGHTS</div>
+          <h2>Ringkasan jaringan</h2>
+        </div>
+        <div class="result-meta"><span class="result-tag" id="result-dataset">MENUNGGU DATASET</span><span
+            class="result-time" id="result-time">—</span></div>
+      </div>
 
-      <div class="empty-state" id="empty-state"><div class="empty-art"><span class="empty-ring ring-one"></span><span class="empty-ring ring-two"></span><span class="empty-center">⌁</span><span class="empty-spark spark-one">✳</span><span class="empty-spark spark-two">✳</span></div><h3>Insight jaringanmu menunggu</h3><p>Pilih dataset lalu jalankan analisis untuk melihat statistik, performa, dan pola anomali trafik.</p><span class="empty-hint"><i></i> Belum ada analisis dalam sesi ini</span></div>
+      <div class="empty-state" id="empty-state">
+        <div class="empty-art"><span class="empty-ring ring-one"></span><span class="empty-ring ring-two"></span><span
+            class="empty-center">⌁</span><span class="empty-spark spark-one">✳</span><span
+            class="empty-spark spark-two">✳</span></div>
+        <h3>Insight jaringanmu menunggu</h3>
+        <p>Pilih dataset lalu jalankan analisis untuk melihat statistik, performa, dan pola anomali trafik.</p><span
+          class="empty-hint"><i></i> Belum ada analisis dalam sesi ini</span>
+      </div>
 
       <section class="results hidden" id="results">
         <div class="metric-grid">
-          <article class="metric-card"><div class="metric-top"><span class="metric-label">TOTAL RECORD</span><span class="metric-icon cyan-icon">▤</span></div><div class="metric-value" id="metric-records">—</div><div class="metric-foot"><span class="metric-dot cyan"></span> Baris trafik dianalisis</div><div class="metric-line cyan-line"></div></article>
-          <article class="metric-card"><div class="metric-top"><span class="metric-label">UNIQUE SOURCE IP</span><span class="metric-icon blue-icon">⌘</span></div><div class="metric-value" id="metric-ips">—</div><div class="metric-foot"><span class="metric-dot blue"></span> Alamat sumber terpantau</div><div class="metric-line blue-line"></div></article>
-          <article class="metric-card"><div class="metric-top"><span class="metric-label">ANOMALI TERDETEKSI</span><span class="metric-icon coral-icon">⚠</span></div><div class="metric-value" id="metric-anomalies">—</div><div class="metric-foot"><span class="metric-dot coral"></span><span id="metric-anomaly-note">Pola melewati threshold</span></div><div class="metric-line coral-line"></div></article>
-          <article class="metric-card"><div class="metric-top"><span class="metric-label">PARALLEL SPEEDUP</span><span class="metric-icon violet-icon">ϟ</span></div><div class="metric-value"><span id="metric-speedup">—</span><small>×</small></div><div class="metric-foot"><span class="metric-dot violet"></span><span id="metric-worker-note">Dengan 4 workers</span></div><div class="metric-line violet-line"></div></article>
+          <article class="metric-card">
+            <div class="metric-top"><span class="metric-label">TOTAL RECORD</span><span
+                class="metric-icon cyan-icon">▤</span></div>
+            <div class="metric-value" id="metric-records">—</div>
+            <div class="metric-foot"><span class="metric-dot cyan"></span> Baris trafik dianalisis</div>
+            <div class="metric-line cyan-line"></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span class="metric-label">UNIQUE SOURCE IP</span><span
+                class="metric-icon blue-icon">⌘</span></div>
+            <div class="metric-value" id="metric-ips">—</div>
+            <div class="metric-foot"><span class="metric-dot blue"></span> Alamat sumber terpantau</div>
+            <div class="metric-line blue-line"></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span class="metric-label">ANOMALI TERDETEKSI</span><span
+                class="metric-icon coral-icon">⚠</span></div>
+            <div class="metric-value" id="metric-anomalies">—</div>
+            <div class="metric-foot"><span class="metric-dot coral"></span><span id="metric-anomaly-note">Pola melewati
+                threshold</span></div>
+            <div class="metric-line coral-line"></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span class="metric-label">PARALLEL SPEEDUP</span><span
+                class="metric-icon violet-icon">ϟ</span></div>
+            <div class="metric-value"><span id="metric-speedup">—</span><small>×</small></div>
+            <div class="metric-foot"><span class="metric-dot violet"></span><span id="metric-worker-note">Dengan 4
+                workers</span></div>
+            <div class="metric-line violet-line"></div>
+          </article>
         </div>
 
         <div class="insights-grid">
-          <article class="content-card ports-card"><div class="card-head"><div><h3>Port tujuan terpopuler</h3><p>Distribusi koneksi berdasarkan destination port</p></div><span class="card-menu">···</span></div><div class="port-chart" id="port-chart"></div><div class="chart-legend"><span><i class="legend-dot"></i> Jumlah koneksi</span><span id="unique-port-label">0 port unik</span></div></article>
-          <article class="content-card performance-card"><div class="card-head"><div><h3>Performa pemrosesan</h3><p>Sequential dibanding multiprocessing</p></div><span class="benchmark-label">BENCHMARK</span></div><div class="performance-main"><div class="perf-value" id="perf-speedup">—<small>×</small></div><span class="perf-caption">lebih cepat<br>pada parallel</span><div class="perf-orbit"><span>ϟ</span></div></div><div class="time-compare"><div class="time-row"><span><i class="compare-dot seq-dot"></i>Sequential</span><b id="time-seq">—</b></div><div class="time-track"><i class="seq-track" id="seq-track"></i></div><div class="time-row"><span><i class="compare-dot par-dot"></i>Parallel <em id="parallel-worker-label">4 workers</em></span><b id="time-par">—</b></div><div class="time-track"><i class="par-track" id="par-track"></i></div></div><div class="validation-ok"><span>✓</span><div><b>Hasil tervalidasi</b><small id="validation-message">Hasil sequential & parallel cocok</small></div><i class="validation-check">✓</i></div></article>
+          <article class="content-card ports-card">
+            <div class="card-head">
+              <div>
+                <h3>Port tujuan terpopuler</h3>
+                <p>Distribusi koneksi berdasarkan destination port</p>
+              </div><span class="card-menu">···</span>
+            </div>
+            <div class="port-chart" id="port-chart"></div>
+            <div class="chart-legend"><span><i class="legend-dot"></i> Jumlah koneksi</span><span
+                id="unique-port-label">0 port unik</span></div>
+          </article>
+          <article class="content-card performance-card">
+            <div class="card-head">
+              <div>
+                <h3>Performa pemrosesan</h3>
+                <p>Sequential dibanding multiprocessing</p>
+              </div><span class="benchmark-label">BENCHMARK</span>
+            </div>
+            <div class="performance-main">
+              <div class="perf-value" id="perf-speedup">—<small>×</small></div><span class="perf-caption">lebih
+                cepat<br>pada parallel</span>
+              <div class="perf-orbit"><span>ϟ</span></div>
+            </div>
+            <div class="time-compare">
+              <div class="time-row"><span><i class="compare-dot seq-dot"></i>Sequential</span><b id="time-seq">—</b>
+              </div>
+              <div class="time-track"><i class="seq-track" id="seq-track"></i></div>
+              <div class="time-row"><span><i class="compare-dot par-dot"></i>Parallel <em id="parallel-worker-label">4
+                    workers</em></span><b id="time-par">—</b></div>
+              <div class="time-track"><i class="par-track" id="par-track"></i></div>
+            </div>
+            <div class="validation-ok"><span>✓</span>
+              <div><b>Hasil tervalidasi</b><small id="validation-message">Hasil sequential & parallel cocok</small>
+              </div><i class="validation-check">✓</i>
+            </div>
+          </article>
         </div>
 
         <div class="insights-grid lower-grid">
-          <article class="content-card anomaly-card" id="anomalies"><div class="card-head"><div><h3>Deteksi anomali</h3><p>Pola mencurigakan per IP dalam window 60 detik</p></div><span class="anomaly-total" id="anomaly-total">0 DETEKSI</span></div><div class="anomaly-summary"><div class="anomaly-type"><span class="type-icon warning-type">↗</span><span><b>Excessive connection</b><small id="excessive-count">0 kejadian · threshold &gt;30 koneksi</small></span></div><div class="anomaly-type"><span class="type-icon scan-type">⌕</span><span><b>Port scanning pattern</b><small id="scan-count">0 kejadian · threshold ≥20 port unik</small></span></div></div><div class="table-wrap"><table><thead><tr><th>SUMBER IP</th><th>JENIS ANOMALI</th><th>NILAI / AMBANG</th><th>WINDOW MULAI (UTC)</th></tr></thead><tbody id="anomaly-rows"></tbody></table><div class="table-empty hidden" id="no-anomalies">Tidak ditemukan pola anomali pada dataset ini.</div></div><div class="table-foot" id="anomaly-foot">Aturan deteksi simulasi · bukan definisi universal serangan</div></article>
-          <article class="content-card sources-card"><div class="card-head"><div><h3>IP sumber teratas</h3><p>Alamat dengan volume trafik tertinggi</p></div><span class="card-menu">···</span></div><div class="source-list" id="source-list"></div><div class="protocol-divider"></div><div class="protocol-title">PROTOKOL TERDETEKSI</div><div class="protocol-list" id="protocol-list"></div></article>
+          <article class="content-card anomaly-card" id="anomalies">
+            <div class="card-head">
+              <div>
+                <h3>Deteksi anomali</h3>
+                <p>Pola mencurigakan per IP dalam window 60 detik</p>
+              </div><span class="anomaly-total" id="anomaly-total">0 DETEKSI</span>
+            </div>
+            <div class="anomaly-summary">
+              <div class="anomaly-type"><span class="type-icon warning-type">↗</span><span><b>Excessive
+                    connection</b><small id="excessive-count">0 kejadian · threshold &gt;30 koneksi</small></span></div>
+              <div class="anomaly-type"><span class="type-icon scan-type">⌕</span><span><b>Port scanning
+                    pattern</b><small id="scan-count">0 kejadian · threshold ≥20 port unik</small></span></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>SUMBER IP</th>
+                    <th>JENIS ANOMALI</th>
+                    <th>NILAI / AMBANG</th>
+                    <th>WINDOW MULAI (UTC)</th>
+                  </tr>
+                </thead>
+                <tbody id="anomaly-rows"></tbody>
+              </table>
+              <div class="table-empty hidden" id="no-anomalies">Tidak ditemukan pola anomali pada dataset ini.</div>
+            </div>
+            <div class="table-foot" id="anomaly-foot">Aturan deteksi simulasi · bukan definisi universal serangan</div>
+          </article>
+          <article class="content-card sources-card">
+            <div class="card-head">
+              <div>
+                <h3>IP sumber teratas</h3>
+                <p>Alamat dengan volume trafik tertinggi</p>
+              </div><span class="card-menu">···</span>
+            </div>
+            <div class="source-list" id="source-list"></div>
+            <div class="protocol-divider"></div>
+            <div class="protocol-title">PROTOKOL TERDETEKSI</div>
+            <div class="protocol-list" id="protocol-list"></div>
+          </article>
         </div>
-        <div class="method-note"><span>ⓘ</span><span><b>Catatan metodologi:</b> timing mencakup pemrosesan di memori, pembuatan worker, komunikasi, dan penggabungan hasil. Angka performa adalah hasil eksekusi aktual dan dapat berbeda antar perangkat.</span></div>
+        <div class="method-note"><span>ⓘ</span><span><b>Catatan metodologi:</b> timing mencakup pemrosesan di memori,
+            pembuatan worker, komunikasi, dan penggabungan hasil. Angka performa adalah hasil eksekusi aktual dan dapat
+            berbeda antar perangkat.</span></div>
       </section>
-      <footer class="page-footer"><span>NETRA <i>·</i> NETWORK TRAFFIC ANALYSIS</span><span>BUILT FOR KELOMPOK 5 <i>✳</i></span></footer>
+      <footer class="page-footer"><span>NETRA <i>·</i> NETWORK TRAFFIC ANALYSIS</span><span>BUILT FOR KELOMPOK 5
+          <i>✳</i></span></footer>
     </main>
   </div>
-  <div class="toast" id="toast" role="alert"><span class="toast-icon">!</span><span id="toast-message"></span><button id="toast-close" aria-label="Tutup pesan">×</button></div>
+  <div class="toast" id="toast" role="alert"><span class="toast-icon">!</span><span id="toast-message"></span><button
+      id="toast-close" aria-label="Tutup pesan">×</button></div>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
+
 </html>
