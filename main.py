@@ -1,3 +1,4 @@
+#tanpa UI
 """Entry point proyek Kelompok 5."""
 import argparse
 import csv
