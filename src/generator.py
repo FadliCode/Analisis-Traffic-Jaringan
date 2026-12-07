@@ -7,6 +7,7 @@ import random
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+MAX_RECORDS = 2_200_000
 FIELDS = [
     "record_id", "timestamp", "src_ip", "dst_ip", "src_port", "dst_port",
     "protocol", "packet_count", "byte_count", "duration", "connection_status",
@@ -71,8 +72,8 @@ def _anomaly_record(record_id: int, anomaly_index: int, rng: random.Random,
 
 def generate_records(n: int, seed: int = 42) -> list[dict]:
     """Membuat n record. traffic_label adalah ground truth data simulasi."""
-    if n < 1:
-        raise ValueError("Jumlah record harus lebih dari 0.")
+    if not 1 <= n <= MAX_RECORDS:
+        raise ValueError(f"Jumlah record harus antara 1 dan {MAX_RECORDS:,}.")
     rng = random.Random(seed)
     start = datetime(2026, 1, 1, tzinfo=timezone.utc)
     normal_sources = [f"10.0.{i // 250}.{(i % 250) + 1}" for i in range(1, 501)]
@@ -106,8 +107,8 @@ def write_csv(records: list[dict], output: str | Path) -> None:
 
 def _write_large_csv(n: int, output: str | Path, seed: int) -> None:
     """Tulis dataset besar bertahap agar tidak menahan jutaan dict di RAM."""
-    if n < 1:
-        raise ValueError("Jumlah record harus lebih dari 0.")
+    if not 1 <= n <= MAX_RECORDS:
+        raise ValueError(f"Jumlah record harus antara 1 dan {MAX_RECORDS:,}.")
     rng = random.Random(seed)
     start = datetime(2026, 1, 1, tzinfo=timezone.utc)
     normal_sources = [f"10.0.{i // 250}.{(i % 250) + 1}" for i in range(1, 501)]
@@ -133,6 +134,9 @@ def _write_large_csv(n: int, output: str | Path, seed: int) -> None:
 
 
 def generate_dataset(n: int, output: str | Path, seed: int = 42) -> None:
+    """Generate and write up to 2.2 million synthetic traffic rows."""
+    if not 1 <= n <= MAX_RECORDS:
+        raise ValueError(f"Jumlah record harus antara 1 dan {MAX_RECORDS:,}.")
     # Dataset besar ditulis secara streaming untuk menghindari pemakaian RAM berlebih.
     if n > 600_000:
         _write_large_csv(n, output, seed)

@@ -15,16 +15,18 @@ from src.validation import validate_results
 
 ROOT = Path(__file__).resolve().parent
 DATASET_DIR = ROOT / "dataset"
-DATASET_FILES = {
-    "traffic_50k.csv",
-    "traffic_100k.csv",
-    "traffic_150k.csv",
-    "traffic_300k.csv",
-    "traffic_400k.csv",
-    "traffic_600k.csv",
+DATASET_SIZES = {
+    "traffic_50k.csv": 50_000,
+    "traffic_100k.csv": 100_000,
+    "traffic_150k.csv": 150_000,
+    "traffic_300k.csv": 300_000,
+    "traffic_400k.csv": 400_000,
+    "traffic_600k.csv": 600_000,
+    "traffic_2m.csv": 2_000_000,
 }
+DATASET_FILES = set(DATASET_SIZES)
 REQUIRED_COLUMNS = {"timestamp", "src_ip", "dst_port"}
-MAX_RECORDS = 2_500_000
+MAX_RECORDS = 2_200_000
 MAX_WORKERS = 8
 MAX_UPLOAD_SIZE = 250 * 1024 * 1024
 
@@ -68,7 +70,9 @@ def load_selected_dataset(filename: str) -> tuple[list[dict], Counter]:
         raise ValueError("Pilih dataset yang tersedia.")
     path = DATASET_DIR / filename
     if not path.is_file():
-        raise ValueError(f"{filename} belum tersedia. Jalankan `python main.py generate` terlebih dahulu.")
+        raise ValueError(
+            f"{filename} belum tersedia. Buat dengan `python main.py generate --size 2000000 --output dataset/traffic_2m.csv`."
+        )
     with path.open("rb") as stream:
         return load_csv(stream)
 
@@ -78,19 +82,11 @@ def index():
     available = [
         {
             "name": name,
-            "records": int(name.split("_")[1].removesuffix("k.csv")) * 1000,
-            "available": (DATASET_DIR / name).is_file()
+            "records": size,
+            "available": (DATASET_DIR / name).is_file(),
         }
-        for name in (
-            "traffic_50k.csv",
-            "traffic_100k.csv",
-            "traffic_150k.csv",
-            "traffic_300k.csv",
-            "traffic_400k.csv",
-            "traffic_600k.csv"
-        )
+        for name, size in DATASET_SIZES.items()
     ]
-
     return render_template("index.html", datasets=available)
 
 

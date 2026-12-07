@@ -8,6 +8,8 @@ from src.parallel import analyze_parallel
 from src.validation import validate_results
 from src.benchmark import benchmark_records, save_benchmark, save_charts
 
+MAX_RECORDS = 2_200_000
+
 
 def load_records(path):
     with open(path, newline="", encoding="utf-8") as f:
@@ -55,7 +57,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Proyek Komputasi Paralel Kelompok 5")
     sub = parser.add_subparsers(dest="command", required=True)
     generate = sub.add_parser("generate", help="Buat dataset simulasi")
-    generate.add_argument("--size", type=int, help="Jumlah baris; tanpa opsi ini dibuat dataset default")
+    generate.add_argument("--size", type=int, help="Jumlah baris (maksimal 2.200.000); tanpa opsi ini dibuat dataset default")
     generate.add_argument("--output", help="Lokasi output CSV (default otomatis untuk --size)")
     demo = sub.add_parser("demo", help="Jalankan sequential dan parallel")
     demo.add_argument("--file", default="dataset/traffic_50k.csv")
@@ -70,6 +72,8 @@ if __name__ == "__main__":
                 parser.error("--output harus digunakan bersama --size")
             generate_all()
         else:
+            if not 1 <= args.size <= MAX_RECORDS:
+                parser.error(f"--size harus antara 1 dan {MAX_RECORDS:,} baris")
             output = args.output or f"dataset/traffic_{args.size // 1000}k.csv"
             generate_dataset(args.size, output, seed=42)
     elif args.command == "demo":
