@@ -24,12 +24,13 @@ DATASET_FILES = {
     "traffic_600k.csv",
 }
 REQUIRED_COLUMNS = {"timestamp", "src_ip", "dst_port"}
-MAX_RECORDS = 800_000
+MAX_RECORDS = 2_500_000
 MAX_WORKERS = 8
+MAX_UPLOAD_SIZE = 250 * 1024 * 1024
 
 app = Flask(__name__)
-# CSV trafik sekitar 15 MB per 150k baris; allow room for an 800k dataset.
-app.config["MAX_CONTENT_LENGTH"] = 128 * 1024 * 1024
+# Batasi upload CSV hingga 250 MiB (sekitar 250 MB).
+app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_SIZE
 
 
 def load_csv(stream) -> tuple[list[dict], Counter]:
@@ -169,7 +170,7 @@ def analyze():
 
 @app.errorhandler(413)
 def file_too_large(_error):
-    return jsonify({"error": "Ukuran file maksimal 128 MB."}), 413
+    return jsonify({"error": "Ukuran file maksimal 250 MB."}), 413
 
 
 if __name__ == "__main__":
