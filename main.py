@@ -8,13 +8,16 @@ from src.parallel import analyze_parallel
 from src.validation import validate_results
 from src.benchmark import benchmark_records, save_benchmark, save_charts
 
+
 def load_records(path):
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
+
 def generate_all():
     for size in (50000, 100000, 150000):
         generate_dataset(size, f"dataset/traffic_{size//1000}k.csv", seed=42)
+
 
 def run_demo(path, workers):
     records = load_records(path)
@@ -33,6 +36,7 @@ def run_demo(path, workers):
     for item in seq["anomalies"][:10]:
         print(item)
 
+
 def run_benchmark(repeats):
     all_rows = []
     for size in (50000, 100000, 150000):
@@ -46,10 +50,13 @@ def run_benchmark(repeats):
     save_benchmark(all_rows)
     save_charts(all_rows)
 
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Proyek Komputasi Paralel Kelompok 5")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("generate", help="Buat ketiga dataset simulasi")
+    generate = sub.add_parser("generate", help="Buat dataset simulasi")
+    generate.add_argument("--size", type=int, help="Jumlah baris; tanpa opsi ini dibuat dataset default")
+    generate.add_argument("--output", help="Lokasi output CSV (default otomatis untuk --size)")
     demo = sub.add_parser("demo", help="Jalankan sequential dan parallel")
     demo.add_argument("--file", default="dataset/traffic_50k.csv")
     demo.add_argument("--workers", type=int, default=4)
@@ -58,7 +65,13 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     if args.command == "generate":
-        generate_all()
+        if args.size is None:
+            if args.output:
+                parser.error("--output harus digunakan bersama --size")
+            generate_all()
+        else:
+            output = args.output or f"dataset/traffic_{args.size // 1000}k.csv"
+            generate_dataset(args.size, output, seed=42)
     elif args.command == "demo":
         run_demo(args.file, args.workers)
     elif args.command == "benchmark":
